@@ -1,4 +1,3 @@
-#include <algorithm>
 #include <iostream>
 #include <utility>
 #include <vector>
@@ -15,56 +14,34 @@ void solve() {
         G[b].push_back({a, i});
     }
 
-    // 根必须取叶子（度数 1）：否则根落在链内部时，两棵子树的染色相位
-    // 互不知情，可能同时向根返回 3，使经过根的两边和为 6（合数）。
+    // 度数 > 2 必然无解；否则树是一条链，顺手记下一个叶子作为染色起点
     int root = 1;
     for (int i = 1; i <= n; i++) {
-        if (G[i].size() == 1) {
+        if (G[i].size() > 2) {
+            std::cout << -1 << '\n';
+            return;
+        } else if (G[i].size() == 1) {
             root = i;
-            break;
         }
     }
 
-    std::vector<int> edge(n); // edge[i] = 第 i 条边的权，0 表示尚未确定
-    auto dfs = [&](this auto&& dfs, int u, int fa) -> bool {
-        int d = u != root; // 度数 = 1(父边) + 孩子个数
-        bool existsTwo = false;
+    std::vector<int> edge(n); // edge[i] = 第 i 条边的权；edge[0] 不用，作哨兵
+    auto color = [&](this auto&& color, int u, int fa) -> void {
         for (auto [v, idx] : G[u]) {
             if (idx == fa) {
                 continue;
             }
-            if (!dfs(v, idx)) {
-                return false;
-            }
-            if (edge[idx] == 2) {
-                existsTwo = true;
-            }
-            d++;
+            // 按父边的值交替：父边不是 2 就填 2，否则填 3。
+            // 起点 fa = 0，edge[0] = 0 作哨兵，故第一条边填 2。
+            edge[idx] = edge[fa] != 2 ? 2 : 3;
+            color(v, idx);
         }
-        if (d > 2) {
-            return false; // 度数 >= 3 必然无解
-        }
-        // 自底向上确定相位：子树返回 2 则本点另一条边填 3，否则填 2，
-        // 从而整条链上 2, 3 交替出现（相邻两边和恒为 2 + 3 = 5）。
-        for (auto [v, idx] : G[u]) {
-            if (edge[idx] == 2 || (!existsTwo && edge[idx] == 0)) {
-                edge[idx] = 2;
-                existsTwo = true;
-            } else {
-                edge[idx] = 3;
-            }
-        }
-        return true;
     };
-
-    if (!dfs(root, 0)) {
-        std::cout << -1 << '\n';
-    } else {
-        for (int i = 1; i < n; i++) {
-            std::cout << edge[i] << ' ';
-        }
-        std::cout << '\n';
+    color(root, 0);
+    for (int i = 1; i <= n - 1; i++) {
+        std::cout << edge[i] << ' ';
     }
+    std::cout << '\n';
 }
 
 int main() {
