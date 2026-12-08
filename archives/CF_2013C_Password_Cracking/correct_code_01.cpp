@@ -25,29 +25,27 @@ void solve() {
     };
 
     for (int i = 2; i <= n; i++) {
-        // 先尝试接 '0'
+        if (!backward) {
+            // 先尝试向右接 '0'
+            std::cout << "? " + append(0) << std::endl;
+            std::cin >> verdict;
+            if (verdict) {
+                s = append(0);
+                continue;
+            }
+            // 再尝试向右接 '1'，两种都接不上说明 s 已经是密码的后缀
+            std::cout << "? " + append(1) << std::endl;
+            std::cin >> verdict;
+            if (verdict) {
+                s = append(1);
+                continue;
+            }
+            backward = true;
+        }
+        // 向左接：'0' 不行就只能是 '1'（刚转方向的这一轮也要接，否则会少一位）
         std::cout << "? " + append(0) << std::endl;
         std::cin >> verdict;
-        if (verdict == 1) {
-            s = append(0);
-        } else {
-            if (!backward) {
-                // 再尝试接 '1'，两种都接不上说明 s 已经是密码的后缀
-                std::cout << "? " + append(1) << std::endl;
-                std::cin >> verdict;
-                if (verdict) {
-                    s = append(1);
-                } else {
-                    backward = true;
-                }
-            }
-            if (backward) {
-                // 改为向左接：'0' 不行就只能是 '1'
-                std::cout << "? " + append(0) << std::endl;
-                std::cin >> verdict;
-                s = verdict ? append(0) : append(1);
-            }
-        }
+        s = verdict ? append(0) : append(1);
     }
     std::cout << "! " + s << std::endl;
 }
